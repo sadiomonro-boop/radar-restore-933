@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — 198 pre-token protocols priced off 128 comps</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Which pre-token protocol is worth farming next — and what to do about it.
+    Every protocol below records no token yet. Values are the radar's own claim, fitted from the snapshot's own figures.</p>
+    <p class="meta" id="metaLine">Snapshot loading…</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<section class="panel" id="validation">
+  <h2>Model validation — tested blind, not asserted</h2>
+  <p>The value model is an OLS fit of log(market cap) on log(TVL) and 7-day growth, fitted on the
+  <strong>128 traded-token protocols</strong> in the snapshot. Terms survive only if the blind tests keep them:
+  growth stays; age, category and chain count are dropped. Nothing below is a hardcoded list of names.</p>
+  <div class="stats" id="valStats"></div>
+  <h3>Term table — walk-forward R² and leave-one-out RMSE, recomputed at build time</h3>
+  <table class="mini" id="termTable">
+    <thead><tr><th>Feature set</th><th>Walk-forward R²</th><th>Leave-one-out RMSE</th><th>Kept?</th><th>Why</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="fine">Walk-forward: comps ordered by listing date, three expanding windows, pooled R² in log units.
+  Baseline: the training set's median log(market cap). Leave-one-out: refit on 127 comps, predict the held-out one.</p>
+</section>
+
+<section class="panel" id="howto">
+  <h2>How the value is computed</h2>
+  <p id="formulaLine"></p>
+  <p>Implied value is the fitted median, with the implied/TVL ratio clamped to 0.5%–75%.
+  The interval on each row comes from <strong>200 seeded bootstrap refits</strong> of the same fit:
+  the 10th–90th percentile of refit values, and the row's best–worst rank across refits.</p>
+  <p>Farm maths per row: deposit by TVL tier ($500 under $25M; $1,000 under $100M; $2,000 under $500M; $5,000 above).
+  Expected value = implied value × deposit / TVL. Cash cost = $30 setup + $5 exit + $0.50 a day of gas over the hold.
+  FARM when expected value clears twice the cost, THIN when it clears the cost, SKIP when it does not — and a SKIP row
+  carries a $0 deposit because the radar says do not farm it. Hours = 2 hours of setup and exit plus 30 minutes a week.</p>
+  <h3>Category calibration (diagnostic only — the model uses no category term)</h3>
+  <table class="mini" id="catTable">
+    <thead><tr><th>Category</th><th>Comps</th><th>Median mcap / TVL</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="panel" id="boardPanel">
+  <h2>The board — 198 protocols, ranked by implied value</h2>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search name or slug…" aria-label="Search protocols">
+    <select id="verdictFilter" aria-label="Filter by verdict">
+      <option value="">All verdicts</option>
+      <option value="FARM">FARM</option>
+      <option value="THIN">THIN</option>
+      <option value="SKIP">SKIP</option>
+    </select>
+    <label class="check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+    <select id="sortBy" aria-label="Sort board">
+      <option value="implied">Sort: implied value</option>
+      <option value="tvl">Sort: TVL</option>
+      <option value="ev">Sort: expected value</option>
+      <option value="dph">Sort: $ per hour</option>
+      <option value="growth">Sort: 7-day growth</option>
+    </select>
+    <span class="count" id="rowCount"></span>
+  </div>
+  <div class="tableWrap">
+  <table class="board" id="board">
+    <thead><tr>
+      <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+      <th data-k="tvl" class="num">TVL</th><th data-k="growth" class="num">7D</th><th data-k="age" class="num">Age</th>
+      <th data-k="implied" class="num">Implied value</th><th class="num">Range</th><th class="num">Rank range</th>
+      <th data-k="ev" class="num">Expected $</th><th data-k="cash" class="num">Cost $</th>
+      <th data-k="be" class="num">Break-even $</th><th data-k="dph" class="num">$/hour</th>
+      <th data-k="deposit" class="num">Deposit $</th><th data-k="verdict">Verdict</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p class="fine">Click any row for the protocol's detail view and farm plan. “Records no token” means the
+  snapshot carries no token for it — not proof that it has none.</p>
+</section>
+
+<section class="panel hidden" id="detail">
+  <h2 id="detailTitle">Protocol detail</h2>
+  <div id="detailBody"></div>
+</section>
+
+<footer>
+  <p>Built from the sealed DefiLlama snapshot of 2026-11-14 (758 protocols, 40 on the watchlist).
+  The radar is a program: it refits the curve, re-runs the blind tests and rebuilds this board from the snapshot on every run.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
