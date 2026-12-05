@@ -15,7 +15,7 @@ are dropped because they do not.
 
 ## Validation (recomputed at every run)
 
-- Walk-forward R², four expanding windows ordered by listing date, vs a
+- Walk-forward R², three expanding windows ordered by listing date, vs a
   flat-median baseline.
 - Leave-one-out RMSE vs the same baseline.
 - 200 seeded bootstrap refits → a value interval and a rank range per row.

@@ -644,13 +644,14 @@ export function bootstrapRefits(
   for (const p of board) {
     const vals = [...valuesBySlug.get(p.slug)!].sort((a, b) => a - b);
     const ranks = ranksBySlug.get(p.slug)!;
+    const sr = [...ranks].sort((a, b) => a - b);
     const lo = vals[Math.floor(0.1 * vals.length)];
     const hi = vals[Math.floor(0.9 * vals.length)];
     out.set(p.slug, {
       impliedLo: lo,
       impliedHi: hi,
-      rankLo: Math.min(...ranks),
-      rankHi: Math.max(...ranks),
+      rankLo: sr[Math.floor(0.1 * sr.length)],
+      rankHi: sr[Math.floor(0.9 * sr.length)],
     });
   }
   return out;
